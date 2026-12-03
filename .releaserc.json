@@ -10,6 +10,14 @@
         "npmPublish": true
       }
     ],
-    "@semantic-release/github"
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          { "path": "dist-python/*.whl" },
+          { "path": "dist-python/*.tar.gz" }
+        ]
+      }
+    ]
   ]
 }

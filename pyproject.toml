@@ -1,12 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "dwgdxf-tests"
-version = "1.0.0"
-description = "Test suite for dwgdxf client-side DWG to DXF library"
+name = "dwgdxf"
+version = "0.1.0"
+description = "Server-side and sandboxed DWG to DXF converter powered by acadrust via WASI WebAssembly"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
+authors = [{ name = "Jorge Soares" }]
+keywords = ["dwg", "dxf", "cad", "wasm", "wasi", "wasmtime", "acadrust", "converter"]
 dependencies = [
     "wasmtime>=21.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ducflair/dwgdxf"
+Repository = "https://github.com/ducflair/dwgdxf"
+Issues = "https://github.com/ducflair/dwgdxf/issues"
+
+[project.scripts]
+dwgdxf = "dwgdxf.cli:main"
+
+[dependency-groups]
+dev = [
     "pytest>=8.0.0",
     "ezdxf>=1.4.0",
-    "PyMuPDF>=1.24.0",
-    "matplotlib>=3.8.0",
 ]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["python"]
+
+[tool.setuptools.package-data]
+dwgdxf = ["dwgdxf_wasi.wasm", "py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["python"]
+testpaths = ["tests"]

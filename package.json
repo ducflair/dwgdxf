@@ -44,6 +44,7 @@
   },
   "scripts": {
     "build:wasm": "wasm-pack build wasm --target web --out-dir ../dist/wasm && rm -f dist/wasm/package.json dist/wasm/.gitignore",
+    "build:wasi": "CARGO_PROFILE_RELEASE_STRIP=symbols cargo build --manifest-path wasm/Cargo.toml --target wasm32-wasip1 --release && bun -e \"import { copyFileSync } from 'node:fs'; copyFileSync('wasm/target/wasm32-wasip1/release/dwgdxf.wasm', 'python/dwgdxf/dwgdxf_wasi.wasm')\"",
     "build:ts": "bun run build.ts",
     "build": "bun run build:wasm && bun run build:ts",
     "test": "vitest run",

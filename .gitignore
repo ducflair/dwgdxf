@@ -1,16 +1,19 @@
 # ── Build outputs ──────────────────────────────────────────────────────────
 dist/
+dist-python/
 wasm/publish/
 wasm/bin/
 wasm/obj/
 target
+*.egg-info/
+.venv/
+.pytest_cache/
 
 # ── Test fixtures (downloaded at test time) ─────────────────────────────────
 tests/fixtures/
 
 # ── Test output (converted DXF files — for local visualization only) ────────
 tests/output/
-tests/output-pdf/
 
 # ── JS tooling ─────────────────────────────────────────────────────────────
 node_modules/
