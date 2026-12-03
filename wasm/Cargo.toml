@@ -4,10 +4,12 @@ version = "0.0.0"
 edition = "2024"
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-acadrust = "0.4.0"
+acadrust = "0.5.5"
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 wasm-bindgen = "0.2.126"
 getrandom = { version = "0.3", features = ["wasm_js"] }
 
