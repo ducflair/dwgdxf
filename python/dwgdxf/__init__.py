@@ -18,6 +18,7 @@ __all__ = [
 
 _ENV_WASM_PATH = "DWGDXF_WASM_PATH"
 _BUNDLED_WASM_NAME = "dwgdxf_wasi.wasm"
+_WASM32_POINTER_MASK = 0xFFFF_FFFF
 
 _DEFAULT_CONVERTER: DwgConverter | None = None
 _DEFAULT_CONVERTER_LOCK = threading.Lock()
@@ -120,7 +121,8 @@ class DwgConverter:
             out_len_fn = exports["dwgdxf_output_len"]
             out_clear_fn = exports["dwgdxf_output_clear"]
 
-            in_ptr = alloc_fn(store, in_len)
+            # Wasmtime exposes i32 results as signed, but memory offsets are unsigned.
+            in_ptr = alloc_fn(store, in_len) & _WASM32_POINTER_MASK
             if in_len > 0 and in_ptr == 0:
                 raise DwgConversionError(
                     f"Failed to allocate {in_len} bytes inside WASM linear memory"
@@ -134,7 +136,7 @@ class DwgConverter:
                 if in_len > 0 and in_ptr != 0:
                     free_fn(store, in_ptr, in_len)
 
-            out_ptr = out_ptr_fn(store)
+            out_ptr = out_ptr_fn(store) & _WASM32_POINTER_MASK
             out_len = out_len_fn(store)
             result_bytes = (
                 bytes(memory.read(store, out_ptr, out_ptr + out_len))

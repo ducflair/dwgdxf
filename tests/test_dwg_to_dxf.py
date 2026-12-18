@@ -5,6 +5,7 @@ from pathlib import Path
 
 import ezdxf
 import pytest
+from wasmtime import wat2wasm
 
 from dwgdxf import DwgConversionError, DwgConverter, convert_dwg_to_dxf, convert_file
 from dwgdxf.cli import main as cli_main
@@ -61,6 +62,29 @@ def test_input_validation_and_error_messages() -> None:
 
     with pytest.raises(DwgConversionError, match="Failed to read DWG"):
         convert_dwg_to_dxf(b"AC1009\x00\x00\x00\x00")
+
+
+def test_wasm_buffers_above_signed_i32_range(tmp_path: Path) -> None:
+    # One page above 2 GiB holds both buffers without a large DWG fixture.
+    wasm_path = tmp_path / "high-pointers.wasm"
+    wasm_path.write_bytes(wat2wasm("""
+        (module
+            (memory (export "memory") 32769)
+            (func (export "dwgdxf_alloc") (param i32) (result i32)
+                i32.const 0x80000000)
+            (func (export "dwgdxf_free") (param i32 i32))
+            (func (export "dwgdxf_convert") (param $ptr i32) (param $len i32) (result i32)
+                i32.const 0x80008000
+                local.get $ptr
+                local.get $len
+                memory.copy
+                i32.const 0)
+            (func (export "dwgdxf_output_ptr") (result i32) i32.const 0x80008000)
+            (func (export "dwgdxf_output_len") (result i32) i32.const 6)
+            (func (export "dwgdxf_output_clear")))
+    """))
+
+    assert DwgConverter(wasm_path).convert(b"AC1032") == b"AC1032"
 
 
 def test_reusable_converter_recovers_after_error_and_supports_limits() -> None:
