@@ -42,7 +42,7 @@ let _runtimePromise: Promise<WasmModule> | null = null;
  * Initialises (or returns the already-initialised) Rust WASM runtime.
  * Safe to call multiple times — subsequent calls are instant no-ops.
  */
-export function loadRuntime(options?: ConvertOptions): Promise<WasmModule> {
+export function loadRuntime(options?: Pick<ConvertOptions, 'wasmBase'>): Promise<WasmModule> {
   if (!_runtimePromise) {
     _runtimePromise = _boot(options?.wasmBase ?? DEFAULT_WASM_BASE);
   }

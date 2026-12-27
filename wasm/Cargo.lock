@@ -104,6 +104,7 @@ version = "0.0.0"
 dependencies = [
  "acadrust",
  "getrandom",
+ "js-sys",
  "wasm-bindgen",
 ]
 

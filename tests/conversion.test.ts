@@ -34,4 +34,39 @@ describe('convertDwgToDxf', () => {
       writeFileSync(join(OUTPUT_DIR, `${name}.dxf`), dxf);
     }
   });
+
+  it('returns the same DXF and no diagnostics for a valid drawing in failsafe mode', async () => {
+    const dwg = readFileSync(join(FIXTURES_DIR, 'sample_AC1015.dwg'));
+
+    const strict = await convertDwgToDxf(dwg);
+    const result = await convertDwgToDxf(dwg, { failsafe: true });
+
+    expect(strict).toBeInstanceOf(Uint8Array);
+    expect(result.dxf).toBeInstanceOf(Uint8Array);
+    expect(result.dxf.length).toBe(strict.length);
+    expect(result.skippedRecords).toBe(0);
+    expect(result.diagnostics).toEqual([]);
+  });
+
+  it('reports diagnostics in failsafe mode', async () => {
+    const dwg = new Uint8Array(readFileSync(join(FIXTURES_DIR, 'sample_AC1015.dwg')));
+    // Break the checksum of the file header; the drawing itself stays readable.
+    dwg[0x0d]! ^= 0xff;
+
+    const { dxf, diagnostics } = await convertDwgToDxf(dwg, { failsafe: true });
+
+    expect(dxf.length).toBeGreaterThan(512);
+    expect(diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'checksum-mismatch',
+        stage: 'section',
+        message: expect.stringContaining('CRC mismatch'),
+      }),
+    ]);
+  });
+
+  it('rejects a file without drawing data in failsafe mode', async () => {
+    const dwg = new TextEncoder().encode('AC1032corrupt');
+    await expect(convertDwgToDxf(dwg, { failsafe: true })).rejects.toContain('Failed to read DWG');
+  });
 });
