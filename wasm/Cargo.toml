@@ -11,6 +11,7 @@ acadrust = "0.6.9"
 
 [target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 wasm-bindgen = "0.2.126"
+js-sys = "0.3.103"
 getrandom = { version = "0.3", features = ["wasm_js"] }
 
 [profile.release]

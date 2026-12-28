@@ -30,3 +30,9 @@ import { init, convertDwgToDxf } from 'dwgdxf';
 await init();
 const dxfBytes = await convertDwgToDxf(dwgBytes);
 ```
+
+By default a single undecodable record fails the whole conversion. Failsafe mode skips such records and reports them:
+
+```ts
+const { dxf, skippedRecords, diagnostics } = await convertDwgToDxf(dwgBytes, { failsafe: true });
+```
